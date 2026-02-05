@@ -23,6 +23,12 @@ First, install `cargo-apk2`, a tool for building Android APKs:
 cargo install cargo-apk2
 ```
 
+Then add `android-media` to your project:
+
+```bash
+cargo add android-media
+```
+
 ### Run Example
 
 ```bash

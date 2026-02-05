@@ -23,6 +23,12 @@
 cargo install cargo-apk2
 ```
 
+然后将 `android-media` 添加到你的项目中：
+
+```bash
+cargo add android-media
+```
+
 ### 运行示例
 
 ```bash
