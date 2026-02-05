@@ -2,6 +2,8 @@
 name = "android-media-example"
 version = "0.1.0"
 edition = "2024"
+publish = false
+autotests = false
 
 [package.metadata.android]
 package = "rust.android"
@@ -40,5 +42,7 @@ anyhow.workspace = true
 jni.workspace = true
 tokio = {workspace = true, features = ["rt-multi-thread"]}
 tracing.workspace = true
-tracing-logcat.workspace = true
 tracing-subscriber.workspace = true
+
+[target.'cfg(target_os = "android")'.dependencies]
+tracing-logcat.workspace = true

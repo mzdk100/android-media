@@ -1,6 +1,6 @@
 # android-media
 
-A Rust-based Android audio processing library that provides simple and easy-to-use audio recording and playback functionality.
+A Rust-based Android media library that provides simple and easy-to-use audio recording and playback functionality.
 
 **[中文文档](README-zh-CN.md)** | English
 

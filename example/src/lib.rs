@@ -1,3 +1,5 @@
+#![cfg(target_os = "android")]
+
 use {
     anyhow::Result,
     jni::{
@@ -24,9 +26,7 @@ static RUNTIME: LazyLock<Runtime> = LazyLock::new(|| {
         .unwrap()
 });
 
-#[allow(non_snake_case)]
-#[unsafe(no_mangle)]
-extern "system" fn JNI_OnLoad(vm: JavaVM, _reserved: *mut c_void) -> jint {
+fn init_logcat() {
     let tag = LogcatTag::Fixed(env!("CARGO_APK2_PACKAGE").to_owned());
     let writer = LogcatMakeWriter::new(tag).expect("Failed to initialize logcat writer");
     fmt()
@@ -35,6 +35,13 @@ extern "system" fn JNI_OnLoad(vm: JavaVM, _reserved: *mut c_void) -> jint {
         .with_ansi(false)
         .with_max_level(Level::INFO)
         .init();
+}
+
+#[allow(non_snake_case)]
+#[unsafe(no_mangle)]
+extern "system" fn JNI_OnLoad(vm: JavaVM, _reserved: *mut c_void) -> jint {
+    init_logcat();
+
     let _ = JAVA_VM.set(vm);
     RUNTIME.spawn(async {
         if let Some(vm) = JAVA_VM.get() {

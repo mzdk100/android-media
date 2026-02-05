@@ -94,15 +94,8 @@ impl AudioMicrophone {
     /// Returns initialized AudioMicrophone instance
     ///
     /// # Examples
-    /// ```no_run
-    /// let mic = AudioMicrophone::new(
-    ///     env,
-    ///     &context,
-    ///     SampleRate::Rate16000.value(),
-    ///     ChannelInConfig::Mono.value(),
-    ///     AudioEncoding::Pcm16bit.value()
-    /// )?;
-    /// ```
+    ///
+    /// See the README.md for complete usage examples.
     pub fn new(
         mut env: JNIEnv,
         context: &GlobalRef,
@@ -192,8 +185,8 @@ impl AudioMicrophone {
     /// For example, if you want to read 1 second (1000ms) of data, the internal buffer will prepare at least 2 seconds of data.
     ///
     /// # Examples
-    /// ```no_run
-    /// let audio_data = mic.read(1000).await?; // Read 1 second of audio data
+    ///
+    /// See README.md for complete usage examples.
     /// ```
     pub async fn read(&self, duration_ms: i32) -> MicResult<Vec<u8>> {
         static ID: AtomicI16 = AtomicI16::new(0);

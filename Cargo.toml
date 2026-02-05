@@ -4,7 +4,11 @@ version = "0.1.0"
 edition = "2024"
 license = "Apache-2.0"
 authors = ["SmileSky <mzdk100@foxmail.com>"]
+description = "A Rust-based Android media library that provides simple and easy-to-use audio recording and playback functionality."
 repository = "https://github.com/mzdk100/android-media"
+keywords = ["android", "audio", "media", "recording", "playback", "jni"]
+categories = ["api-bindings", "multimedia::audio"]
+readme = "README.md"
 
 [dependencies]
 jni.workspace = true

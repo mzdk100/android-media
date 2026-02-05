@@ -98,16 +98,8 @@ impl AudioPlayer {
     /// Returns initialized AudioPlayer instance
     ///
     /// # Examples
-    /// ```no_run
-    /// let player = AudioPlayer::new(
-    ///     env,
-    ///     &context,
-    ///     SampleRate::Rate16000.value(),
-    ///     ChannelOutConfig::Mono.value(),
-    ///     AudioEncoding::Pcm16bit.value(),
-    ///     PlayerMode::Stream.value()
-    /// )?;
-    /// ```
+    ///
+    /// See the README.md for complete usage examples.
     pub fn new(
         mut env: JNIEnv,
         context: &GlobalRef,
@@ -210,10 +202,8 @@ impl AudioPlayer {
     /// * `Result<(), PlayerError>` - Returns () on success, error on failure
     ///
     /// # Examples
-    /// ```no_run
-    /// player.play()?;
-    /// player.write(&audio_data).await?;
-    /// ```
+    ///
+    /// See the README.md for complete usage examples.
     pub async fn write(&self, audio_data: &[u8]) -> PlayerResult<()> {
         static ID: AtomicI16 = AtomicI16::new(0);
         let task_id = ID.fetch_add(1, Ordering::AcqRel);

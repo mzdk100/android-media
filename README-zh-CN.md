@@ -1,6 +1,6 @@
 # android-media
 
-一个基于 Rust 的 Android 音频处理库，提供了简洁易用的音频录制和播放功能。
+一个基于 Rust 的 Android 媒体库，提供了简洁易用的音频录制和播放功能。
 
 中文 | **[English](README.md)**
 
