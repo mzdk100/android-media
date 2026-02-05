@@ -72,13 +72,13 @@ pub struct AudioPlayer {
     /// Java object instance
     this: GlobalRef,
     /// Sample rate (Hz)
-    sample_rate: i32,
+    sample_rate: SampleRate,
     /// Audio channel count
     channel_count: i32,
     /// Audio encoding format
-    audio_format: i32,
+    audio_format: AudioEncoding,
     /// Playback mode
-    mode: i32,
+    mode: PlayerMode,
 }
 
 //noinspection SpellCheckingInspection
@@ -89,10 +89,10 @@ impl AudioPlayer {
     /// # Arguments
     /// * `env` - JNI environment
     /// * `context` - GlobalRef to context object (used to get the correct ClassLoader)
-    /// * `sample_rate` - Sample rate (e.g., 16000, 44100, 48000)
-    /// * `channel_config` - Channel configuration (use ChannelOutConfig constants)
-    /// * `audio_format` - Audio encoding format (use AudioEncoding constants)
-    /// * `mode` - Playback mode (use PlayerMode constants)
+    /// * `sample_rate` - Sample rate (e.g., SampleRate::Rate16000)
+    /// * `channel_config` - Channel configuration (ChannelOutConfig::Mono or ChannelOutConfig::Stereo)
+    /// * `audio_format` - Audio encoding format (AudioEncoding::Pcm8bit, AudioEncoding::Pcm16bit, or AudioEncoding::PcmFloat)
+    /// * `mode` - Playback mode (PlayerMode::Static or PlayerMode::Stream)
     ///
     /// # Returns
     /// Returns initialized AudioPlayer instance
@@ -103,11 +103,16 @@ impl AudioPlayer {
     pub fn new(
         mut env: JNIEnv,
         context: &GlobalRef,
-        sample_rate: i32,
-        channel_config: i32,
-        audio_format: i32,
-        mode: i32,
+        sample_rate: SampleRate,
+        channel_config: ChannelOutConfig,
+        audio_format: AudioEncoding,
+        mode: PlayerMode,
     ) -> PlayerResult<Self> {
+        let sample_rate_value = sample_rate.value();
+        let channel_config_value = channel_config.value();
+        let audio_format_value = audio_format.value();
+        let mode_value = mode.value();
+
         // Load Player class using ClassLoader
         let player_class = load_class(&mut env, context, "rust.android.Player")?;
 
@@ -116,10 +121,10 @@ impl AudioPlayer {
             &player_class,
             "(IIII)V",
             &[
-                sample_rate.into(),
-                channel_config.into(),
-                audio_format.into(),
-                mode.into(),
+                sample_rate_value.into(),
+                channel_config_value.into(),
+                audio_format_value.into(),
+                mode_value.into(),
             ],
         )?;
         let this = env.new_global_ref(player_obj)?;
@@ -130,10 +135,10 @@ impl AudioPlayer {
             "init",
             "(IIII)V",
             &[
-                sample_rate.into(),
-                channel_config.into(),
-                audio_format.into(),
-                mode.into(),
+                sample_rate_value.into(),
+                channel_config_value.into(),
+                audio_format_value.into(),
+                mode_value.into(),
             ],
         )?;
 
@@ -142,11 +147,7 @@ impl AudioPlayer {
                 env: transmute(env),
                 this,
                 sample_rate,
-                channel_count: if channel_config == ChannelOutConfig::Mono.value() {
-                    1
-                } else {
-                    2
-                },
+                channel_count: channel_config.channel_count(),
                 audio_format,
                 mode,
             })
@@ -234,7 +235,7 @@ impl AudioPlayer {
 
     /// Get sample rate
     pub fn get_sample_rate(&self) -> i32 {
-        self.sample_rate
+        self.sample_rate.value()
     }
 
     /// Get channel count
@@ -244,12 +245,12 @@ impl AudioPlayer {
 
     /// Get audio format
     pub fn get_audio_format(&self) -> i32 {
-        self.audio_format
+        self.audio_format.value()
     }
 
     /// Get playback mode
     pub fn get_mode(&self) -> i32 {
-        self.mode
+        self.mode.value()
     }
 
     /// Get buffer size

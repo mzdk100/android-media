@@ -72,11 +72,11 @@ pub struct AudioMicrophone {
     /// Java object instance
     this: GlobalRef,
     /// Sample rate (Hz)
-    sample_rate: i32,
+    sample_rate: SampleRate,
     /// Audio channel count
     channel_count: i32,
     /// Audio encoding format
-    audio_format: i32,
+    audio_format: AudioEncoding,
 }
 
 //noinspection SpellCheckingInspection
@@ -86,9 +86,9 @@ impl AudioMicrophone {
     /// # Arguments
     /// * `env` - JNI environment
     /// * `context` - GlobalRef to context object (used to get the correct ClassLoader)
-    /// * `sample_rate` - Sample rate (e.g., 16000, 44100, 48000)
-    /// * `channel_config` - Channel configuration (use ChannelInConfig constants)
-    /// * `audio_format` - Audio encoding format (use AudioEncoding constants)
+    /// * `sample_rate` - Sample rate (e.g., SampleRate::Rate16000)
+    /// * `channel_config` - Channel configuration (ChannelInConfig::Mono or ChannelInConfig::Stereo)
+    /// * `audio_format` - Audio encoding format (AudioEncoding::Pcm8bit, AudioEncoding::Pcm16bit, or AudioEncoding::PcmFloat)
     ///
     /// # Returns
     /// Returns initialized AudioMicrophone instance
@@ -99,10 +99,14 @@ impl AudioMicrophone {
     pub fn new(
         mut env: JNIEnv,
         context: &GlobalRef,
-        sample_rate: i32,
-        channel_config: i32,
-        audio_format: i32,
+        sample_rate: SampleRate,
+        channel_config: ChannelInConfig,
+        audio_format: AudioEncoding,
     ) -> MicResult<Self> {
+        let sample_rate_value = sample_rate.value();
+        let channel_config_value = channel_config.value();
+        let audio_format_value = audio_format.value();
+
         // Load Mic class using ClassLoader
         let mic_class = load_class(&mut env, context, "rust.android.Mic")?;
 
@@ -111,9 +115,9 @@ impl AudioMicrophone {
             &mic_class,
             "(III)V",
             &[
-                sample_rate.into(),
-                channel_config.into(),
-                audio_format.into(),
+                sample_rate_value.into(),
+                channel_config_value.into(),
+                audio_format_value.into(),
             ],
         )?;
         let this = env.new_global_ref(mic_obj)?;
@@ -125,9 +129,9 @@ impl AudioMicrophone {
             "(IIII)V",
             &[
                 AudioSource::Mic.value().into(),
-                sample_rate.into(),
-                channel_config.into(),
-                audio_format.into(),
+                sample_rate_value.into(),
+                channel_config_value.into(),
+                audio_format_value.into(),
             ],
         )?;
 
@@ -136,11 +140,7 @@ impl AudioMicrophone {
                 env: transmute(env),
                 this,
                 sample_rate,
-                channel_count: if channel_config == ChannelInConfig::Mono.value() {
-                    1
-                } else {
-                    2
-                },
+                channel_count: channel_config.channel_count(),
                 audio_format,
             })
         }
@@ -200,14 +200,8 @@ impl AudioMicrophone {
 
         // Calculate number of bytes to read
         // Formula: duration_ms / 1000 * sample_rate * channel_count * bytes_per_sample
-        let audio_encoding = match self.audio_format {
-            x if x == AudioEncoding::Pcm8bit.value() => AudioEncoding::Pcm8bit,
-            x if x == AudioEncoding::Pcm16bit.value() => AudioEncoding::Pcm16bit,
-            x if x == AudioEncoding::PcmFloat.value() => AudioEncoding::PcmFloat,
-            _ => AudioEncoding::Pcm16bit,
-        };
-        let bytes_per_sample = audio_encoding.bytes_per_sample();
-        let samples_per_channel = (duration_ms * self.sample_rate) / 1000;
+        let bytes_per_sample = self.audio_format.bytes_per_sample();
+        let samples_per_channel = (duration_ms * self.sample_rate.value()) / 1000;
         let total_samples = samples_per_channel * self.channel_count;
         let requested_bytes = total_samples * bytes_per_sample;
 
@@ -230,7 +224,7 @@ impl AudioMicrophone {
 
     /// Get sample rate
     pub fn get_sample_rate(&self) -> i32 {
-        self.sample_rate
+        self.sample_rate.value()
     }
 
     /// Get channel count
@@ -240,7 +234,7 @@ impl AudioMicrophone {
 
     /// Get audio format
     pub fn get_audio_format(&self) -> i32 {
-        self.audio_format
+        self.audio_format.value()
     }
 
     /// Get buffer size
@@ -253,14 +247,8 @@ impl AudioMicrophone {
 
     /// Calculate number of bytes for a specified duration
     pub fn calculate_bytes_for_duration(&self, duration_ms: i32) -> i32 {
-        let audio_encoding = match self.audio_format {
-            x if x == AudioEncoding::Pcm8bit.value() => AudioEncoding::Pcm8bit,
-            x if x == AudioEncoding::Pcm16bit.value() => AudioEncoding::Pcm16bit,
-            x if x == AudioEncoding::PcmFloat.value() => AudioEncoding::PcmFloat,
-            _ => AudioEncoding::Pcm16bit,
-        };
-        let bytes_per_sample = audio_encoding.bytes_per_sample();
-        let samples_per_channel = (duration_ms * self.sample_rate) / 1000;
+        let bytes_per_sample = self.audio_format.bytes_per_sample();
+        let samples_per_channel = (duration_ms * self.sample_rate.value()) / 1000;
         samples_per_channel * self.channel_count * bytes_per_sample
     }
 }

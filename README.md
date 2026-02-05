@@ -52,9 +52,9 @@ use android_media::{
 let mic = AudioMicrophone::new(
     env,
     &context,
-    SampleRate::Rate16000.value(),    // Sample rate 16000Hz
-    ChannelInConfig::Mono.value(),      // Mono channel
-    AudioEncoding::Pcm16bit.value(),     // 16-bit PCM encoding
+    SampleRate::Rate16000,    // Sample rate 16000Hz
+    ChannelInConfig::Mono,      // Mono channel
+    AudioEncoding::Pcm16bit,     // 16-bit PCM encoding
 )?;
 
 // Start recording
@@ -82,10 +82,10 @@ use android_media::{
 let player = AudioPlayer::new(
     env,
     &context,
-    SampleRate::Rate16000.value(),    // Sample rate 16000Hz
-    ChannelOutConfig::Mono.value(),    // Mono channel
-    AudioEncoding::Pcm16bit.value(),   // 16-bit PCM encoding
-    PlayerMode::Stream.value(),       // Stream playback mode
+    SampleRate::Rate16000,    // Sample rate 16000Hz
+    ChannelOutConfig::Mono,    // Mono channel
+    AudioEncoding::Pcm16bit,   // 16-bit PCM encoding
+    PlayerMode::Stream,       // Stream playback mode
 )?;
 
 // Start playback
@@ -108,9 +108,9 @@ async fn record_and_play(env: JNIEnv, context: GlobalRef) -> anyhow::Result<()> 
     let mic = AudioMicrophone::new(
         env,
         &context,
-        SampleRate::Rate16000.value(),
-        ChannelInConfig::Mono.value(),
-        AudioEncoding::Pcm16bit.value(),
+        SampleRate::Rate16000,
+        ChannelInConfig::Mono,
+        AudioEncoding::Pcm16bit,
     )?;
 
     // Record 3 seconds of audio
@@ -122,10 +122,10 @@ async fn record_and_play(env: JNIEnv, context: GlobalRef) -> anyhow::Result<()> 
     let player = AudioPlayer::new(
         env,
         &context,
-        SampleRate::Rate16000.value(),
-        ChannelOutConfig::Mono.value(),
-        AudioEncoding::Pcm16bit.value(),
-        PlayerMode::Stream.value(),
+        SampleRate::Rate16000,
+        ChannelOutConfig::Mono,
+        AudioEncoding::Pcm16bit,
+        PlayerMode::Stream,
     )?;
 
     player.play()?;

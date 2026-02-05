@@ -72,19 +72,19 @@ async fn run(vm: &JavaVM, context: GlobalRef) -> Result<()> {
     let mic = AudioMicrophone::new(
         vm.get_env()?,
         &context,
-        SampleRate::Rate16000.value(),
-        ChannelInConfig::Mono.value(),
-        AudioEncoding::Pcm16bit.value(),
+        SampleRate::Rate16000,
+        ChannelInConfig::Mono,
+        AudioEncoding::Pcm16bit,
     )?;
     mic.start()?;
     let data = mic.read(3000).await?;
     let player = AudioPlayer::new(
         vm.get_env()?,
         &context,
-        SampleRate::Rate16000.value(),
-        ChannelOutConfig::Mono.value(),
-        AudioEncoding::Pcm16bit.value(),
-        PlayerMode::Stream.value(),
+        SampleRate::Rate16000,
+        ChannelOutConfig::Mono,
+        AudioEncoding::Pcm16bit,
+        PlayerMode::Stream,
     )?;
     player.play()?;
     player.write(&data).await?;
