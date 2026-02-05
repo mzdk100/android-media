@@ -1,0 +1,44 @@
+[package]
+name = "android-media-example"
+version = "0.1.0"
+edition = "2024"
+
+[package.metadata.android]
+package = "rust.android"
+use_aapt2 = true
+java_sources = "src"
+
+[package.metadata.android.sdk]
+min_sdk_version = 26
+target_sdk_version = 36
+max_sdk_version = 36
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.RECORD_AUDIO"
+
+[package.metadata.android.application]
+label = "android media example"
+
+[[package.metadata.android.application.activity]]
+name = ".MainActivity"
+
+[[package.metadata.android.application.activity.meta_data]]
+name="android.app.lib_name"
+# 省略value可以自动推断库名
+# value = "lib_name"
+
+[[package.metadata.android.application.activity.intent_filter]]
+actions = ["android.intent.action.VIEW", "android.intent.action.MAIN"]
+categories = ["android.intent.category.LAUNCHER"]
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+android-media.path = ".."
+anyhow.workspace = true
+jni.workspace = true
+tokio = {workspace = true, features = ["rt-multi-thread"]}
+tracing.workspace = true
+tracing-logcat.workspace = true
+tracing-subscriber.workspace = true
